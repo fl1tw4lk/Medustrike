@@ -113,7 +113,7 @@ const Dashboard = () => {
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {stats.map((stat, index) => {
+          {statsCards.map((stat, index) => {
             const Icon = stat.icon;
             return (
               <Card key={index} className={`${stat.bgColor} backdrop-blur-sm border transition-all duration-300 hover:scale-105`}>
