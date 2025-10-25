@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
-import { mockStats, mockJobs } from '../mock';
+import { statsAPI, jobsAPI } from '../services/api';
 import { Activity, CheckCircle, AlertTriangle, Clock, Target, TrendingUp, Play, History, Settings, FileText } from 'lucide-react';
 import Layout from '../components/Layout';
 
