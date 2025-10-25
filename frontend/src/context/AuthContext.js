@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { authAPI } from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -8,48 +9,55 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     // Check if user is logged in (from localStorage)
-    const savedUser = localStorage.getItem('user');
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
-    }
-    setLoading(false);
+    const checkAuth = async () => {
+      const savedUser = localStorage.getItem('user');
+      const token = localStorage.getItem('token');
+      
+      if (savedUser && token) {
+        setUser(JSON.parse(savedUser));
+      }
+      setLoading(false);
+    };
+    
+    checkAuth();
   }, []);
 
-  const login = (username, password) => {
-    // Mock login - will be replaced with API call
-    if (username && password) {
-      const mockUser = {
-        id: 1,
-        username: username,
-        role: 'admin',
-        email: `${username}@example.com`
+  const login = async (username, password) => {
+    try {
+      const response = await authAPI.login(username, password);
+      setUser(response.user);
+      localStorage.setItem('user', JSON.stringify(response.user));
+      localStorage.setItem('token', response.access_token);
+      return { success: true, user: response.user };
+    } catch (error) {
+      console.error('Login error:', error);
+      return { 
+        success: false, 
+        error: error.response?.data?.detail || 'Login failed' 
       };
-      setUser(mockUser);
-      localStorage.setItem('user', JSON.stringify(mockUser));
-      return { success: true, user: mockUser };
     }
-    return { success: false, error: 'Invalid credentials' };
   };
 
-  const register = (username, email, password) => {
-    // Mock register - will be replaced with API call
-    if (username && email && password) {
-      const mockUser = {
-        id: Date.now(),
-        username: username,
-        role: 'operator',
-        email: email
+  const register = async (username, email, password) => {
+    try {
+      const response = await authAPI.register(username, email, password);
+      setUser(response.user);
+      localStorage.setItem('user', JSON.stringify(response.user));
+      localStorage.setItem('token', response.access_token);
+      return { success: true, user: response.user };
+    } catch (error) {
+      console.error('Register error:', error);
+      return { 
+        success: false, 
+        error: error.response?.data?.detail || 'Registration failed' 
       };
-      setUser(mockUser);
-      localStorage.setItem('user', JSON.stringify(mockUser));
-      return { success: true, user: mockUser };
     }
-    return { success: false, error: 'Registration failed' };
   };
 
   const logout = () => {
     setUser(null);
     localStorage.removeItem('user');
+    localStorage.removeItem('token');
   };
 
   return (
