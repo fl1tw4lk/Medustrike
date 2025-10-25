@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
@@ -8,29 +8,55 @@ import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { Alert, AlertDescription } from '../components/ui/alert';
 import { Checkbox } from '../components/ui/checkbox';
-import { mockTemplates } from '../mock';
+import { templatesAPI, jobsAPI } from '../services/api';
 import { Play, Target, Zap, Settings, AlertTriangle, Clock, FileText, ChevronDown, ChevronUp } from 'lucide-react';
 import { useToast } from '../hooks/use-toast';
 
 const CreateScan = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [templates, setTemplates] = useState([]);
   const [target, setTarget] = useState('');
   const [mode, setMode] = useState('fast');
-  const [selectedTemplate, setSelectedTemplate] = useState(mockTemplates[0]);
+  const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [legalAccepted, setLegalAccepted] = useState(false);
   const [customFlags, setCustomFlags] = useState('');
   const [excludePaths, setExcludePaths] = useState('');
   const [maxDuration, setMaxDuration] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  
+  useEffect(() => {
+    loadTemplates();
+  }, []);
+
+  const loadTemplates = async () => {
+    try {
+      const data = await templatesAPI.list();
+      setTemplates(data);
+      // Set default template based on mode
+      const defaultTemplate = data.find(t => t.mode === mode);
+      setSelectedTemplate(defaultTemplate);
+    } catch (error) {
+      console.error('Error loading templates:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to load templates',
+        variant: 'destructive'
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
   
   const handleModeChange = (newMode) => {
     setMode(newMode);
-    const template = mockTemplates.find(t => t.mode === newMode);
+    const template = templates.find(t => t.mode === newMode);
     setSelectedTemplate(template);
   };
 
-  const handleStartScan = () => {
+  const handleStartScan = async () => {
     if (!target) {
       toast({
         title: 'Error',
@@ -49,17 +75,61 @@ const CreateScan = () => {
       return;
     }
 
-    // Mock scan creation - will be replaced with API call
-    const jobId = `job-${Date.now()}`;
-    toast({
-      title: 'Scan Started',
-      description: `Job ${jobId} has been created and queued`,
-    });
+    if (!selectedTemplate) {
+      toast({
+        title: 'Error',
+        description: 'Please select a template',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    setSubmitting(true);
     
-    setTimeout(() => {
-      navigate(`/job/${jobId}`);
-    }, 1500);
+    try {
+      const jobData = {
+        target: target,
+        mode: mode,
+        template_id: selectedTemplate.id,
+        legal_accepted: legalAccepted,
+        config: {
+          custom_flags: customFlags || null,
+          exclude_paths: excludePaths ? excludePaths.split(',').map(p => p.trim()) : null,
+          max_duration: maxDuration ? parseInt(maxDuration) : 4
+        }
+      };
+
+      const job = await jobsAPI.create(jobData);
+      
+      toast({
+        title: 'Scan Started',
+        description: `Job ${job.id} has been created and queued`,
+      });
+      
+      setTimeout(() => {
+        navigate(`/job/${job.id}`);
+      }, 1500);
+    } catch (error) {
+      console.error('Error creating job:', error);
+      toast({
+        title: 'Error',
+        description: error.response?.data?.detail || 'Failed to create scan job',
+        variant: 'destructive'
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
+
+  if (loading) {
+    return (
+      <Layout>
+        <div className="flex items-center justify-center h-64">
+          <div className="text-white">Loading...</div>
+        </div>
+      </Layout>
+    );
+  }
 
   return (
     <Layout>
