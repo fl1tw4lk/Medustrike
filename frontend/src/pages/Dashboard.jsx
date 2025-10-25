@@ -184,7 +184,7 @@ const Dashboard = () => {
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              {mockJobs.map((job) => (
+              {jobs.map((job) => (
                 <div
                   key={job.id}
                   className="p-4 bg-slate-800/50 rounded-lg border border-slate-700 hover:border-cyan-700 transition-all duration-300 cursor-pointer"
