@@ -8,37 +8,69 @@ import Layout from '../components/Layout';
 
 const Dashboard = () => {
   const navigate = useNavigate();
+  const [stats, setStats] = useState(null);
+  const [jobs, setJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const stats = [
+  useEffect(() => {
+    loadDashboardData();
+  }, []);
+
+  const loadDashboardData = async () => {
+    try {
+      const [statsData, jobsData] = await Promise.all([
+        statsAPI.getDashboard(),
+        jobsAPI.list(null, 10)
+      ]);
+      setStats(statsData);
+      setJobs(jobsData);
+    } catch (error) {
+      console.error('Error loading dashboard:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <Layout>
+        <div className=\"flex items-center justify-center h-64\">
+          <div className=\"text-white\">Loading...</div>
+        </div>
+      </Layout>
+    );
+  }
+
+  const statsCards = stats ? [
     { 
       title: 'Running Jobs', 
-      value: mockStats.runningJobs, 
+      value: stats.running_jobs, 
       icon: Activity, 
       color: 'from-cyan-500 to-teal-500',
       bgColor: 'bg-cyan-950/30 border-cyan-800/50'
     },
     { 
       title: 'Completed Today', 
-      value: mockStats.completedToday, 
+      value: stats.completed_today, 
       icon: CheckCircle, 
       color: 'from-emerald-500 to-green-500',
       bgColor: 'bg-emerald-950/30 border-emerald-800/50'
     },
     { 
       title: 'High Severity Open', 
-      value: mockStats.highSeverityOpen, 
+      value: stats.high_severity_open, 
       icon: AlertTriangle, 
       color: 'from-red-500 to-orange-500',
       bgColor: 'bg-red-950/30 border-red-800/50'
     },
     { 
       title: 'Avg Duration', 
-      value: mockStats.averageDuration, 
+      value: stats.average_duration, 
       icon: Clock, 
       color: 'from-blue-500 to-indigo-500',
       bgColor: 'bg-blue-950/30 border-blue-800/50'
     }
-  ];
+  ] : [];
 
   const quickActions = [
     { title: 'New Scan', icon: Play, action: () => navigate('/create-scan'), color: 'from-cyan-600 to-teal-600' },
