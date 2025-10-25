@@ -325,11 +325,11 @@ const CreateScan = () => {
         <div className="flex items-center gap-4">
           <Button
             onClick={handleStartScan}
-            disabled={!legalAccepted || !target}
+            disabled={!legalAccepted || !target || submitting}
             className="bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 text-white font-medium px-8 py-6 text-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Play className="w-5 h-5 mr-2" />
-            Start Scan
+            {submitting ? 'Starting...' : 'Start Scan'}
           </Button>
           <Button
             variant="outline"
