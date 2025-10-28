@@ -14,6 +14,7 @@ const Layout = ({ children }) => {
     { name: 'New Scan', path: '/create-scan', icon: Play },
     { name: 'History', path: '/history', icon: History },
     { name: 'Reports', path: '/reports', icon: FileText },
+    { name: 'API Settings', path: '/api-settings', icon: Key },
     { name: 'Settings', path: '/settings', icon: Settings }
   ];
 
