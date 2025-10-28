@@ -1,0 +1,81 @@
+version: '3.8'
+
+services:
+  # HTTP probing
+  httpx-mcp:
+    build:
+      context: ./mcp-servers/httpx-mcp
+      dockerfile: Dockerfile
+    container_name: httpx-mcp
+    volumes:
+      - ./results:/results
+    networks:
+      - pentest-network
+    restart: unless-stopped
+
+  # Web crawler
+  katana-mcp:
+    build:
+      context: ./mcp-servers/katana-mcp
+      dockerfile: Dockerfile
+    container_name: katana-mcp
+    volumes:
+      - ./results:/results
+    networks:
+      - pentest-network
+    restart: unless-stopped
+
+  # Vulnerability scanner
+  nuclei-mcp:
+    build:
+      context: ./mcp-servers/nuclei-mcp
+      dockerfile: Dockerfile
+    container_name: nuclei-mcp
+    volumes:
+      - ./results:/results
+    networks:
+      - pentest-network
+    restart: unless-stopped
+
+  # Port scanner
+  nmap-mcp:
+    build:
+      context: ./mcp-servers/nmap-mcp
+      dockerfile: Dockerfile
+    container_name: nmap-mcp
+    volumes:
+      - ./results:/results
+    networks:
+      - pentest-network
+    restart: unless-stopped
+
+  # SQL injection
+  sqlmap-mcp:
+    build:
+      context: ./mcp-servers/sqlmap-mcp
+      dockerfile: Dockerfile
+    container_name: sqlmap-mcp
+    volumes:
+      - ./results:/results
+    networks:
+      - pentest-network
+    restart: unless-stopped
+
+  # Nikto web scanner
+  nikto-mcp:
+    build:
+      context: ./nikto-mcp
+      dockerfile: Dockerfile
+    container_name: nikto-mcp
+    volumes:
+      - ./results:/results
+    networks:
+      - pentest-network
+    restart: unless-stopped
+
+networks:
+  pentest-network:
+    driver: bridge
+
+volumes:
+  results:
