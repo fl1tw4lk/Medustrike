@@ -10,6 +10,7 @@ import JobMonitor from "./pages/JobMonitor";
 import ReportViewer from "./pages/ReportViewer";
 import History from "./pages/History";
 import Settings from "./pages/Settings";
+import ApiSettings from "./pages/ApiSettings";
 
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
