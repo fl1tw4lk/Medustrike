@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Button } from './ui/button';
-import { Shield, LayoutDashboard, Play, History, Settings, FileText, LogOut, User } from 'lucide-react';
+import { Shield, LayoutDashboard, Play, History, Settings, FileText, LogOut, User, Key } from 'lucide-react';
 
 const Layout = ({ children }) => {
   const navigate = useNavigate();
