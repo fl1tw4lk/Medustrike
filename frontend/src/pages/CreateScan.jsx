@@ -34,7 +34,7 @@ const CreateScan = () => {
     setSelectedTemplate(template);
   };
 
-  const handleStartScan = () => {
+  const handleStartScan = async () => {
     if (!target) {
       toast({
         title: 'Error',
@@ -53,16 +53,36 @@ const CreateScan = () => {
       return;
     }
 
-    // Mock scan creation - will be replaced with API call
-    const jobId = `job-${Date.now()}`;
-    toast({
-      title: 'Scan Started',
-      description: `Job ${jobId} has been created and queued`,
-    });
-    
-    setTimeout(() => {
-      navigate(`/job/${jobId}`);
-    }, 1500);
+    try {
+      // Call backend API to create scan
+      const response = await axios.post(`${API}/scan/create`, {
+        target: target,
+        mode: mode,
+        template_id: selectedTemplate.id,
+        legal_accepted: legalAccepted,
+        custom_flags: customFlags || null,
+        exclude_paths: excludePaths || null,
+        max_duration: maxDuration ? parseInt(maxDuration) : null
+      });
+
+      if (response.data.job_id) {
+        toast({
+          title: 'Scan Started',
+          description: `Job ${response.data.job_id} has been created and queued`,
+        });
+        
+        setTimeout(() => {
+          navigate(`/job/${response.data.job_id}`);
+        }, 1500);
+      }
+    } catch (error) {
+      console.error('Scan creation error:', error);
+      toast({
+        title: 'Error',
+        description: error.response?.data?.detail || 'Failed to start scan',
+        variant: 'destructive'
+      });
+    }
   };
 
   return (
