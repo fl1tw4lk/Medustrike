@@ -11,6 +11,10 @@ import { Checkbox } from '../components/ui/checkbox';
 import { mockTemplates } from '../mock';
 import { Play, Target, Zap, Settings, AlertTriangle, Clock, FileText, ChevronDown, ChevronUp } from 'lucide-react';
 import { useToast } from '../hooks/use-toast';
+import axios from 'axios';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
 
 const CreateScan = () => {
   const navigate = useNavigate();
